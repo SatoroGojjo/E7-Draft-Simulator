@@ -1,0 +1,9 @@
+{
+  "name": "e7-draft",
+  "version": "1.0.0",
+  "description": "Simulador de draft PvP de Epic Seven em tempo real (2 jogadores, sem cadastro)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
