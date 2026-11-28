@@ -3,14 +3,19 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const INDEX = path.join(__dirname, 'public', 'index.html');
+// aceita public/index.html ou index.html direto na raiz
+const INDEX = [path.join(__dirname, 'public', 'index.html'), path.join(__dirname, 'index.html')]
+  .find(p => fs.existsSync(p) && fs.statSync(p).size > 0) || path.join(__dirname, 'index.html');
 const MAX_PER_ROOM = 20;
 
 const server = http.createServer((req, res) => {
   if (req.url === '/health') { res.writeHead(200); return res.end('ok'); }
   if (req.url.split('?')[0] === '/' || req.url.startsWith('/index')) {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return fs.createReadStream(INDEX).pipe(res);
+    return fs.readFile(INDEX, (err, data) => {
+      if (err) { res.writeHead(500); return res.end('Arquivo public/index.html nao encontrado no servidor.'); }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(data);
+    });
   }
   res.writeHead(404); res.end('not found');
 });
