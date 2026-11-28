@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap">
+<title>Epic Seven – Simulador de Draft PvP</title>
+<style>
+:root{--bg:#0d0c13;--sf:#171520;--sf2:#1f1c2d;--tx:#efeadc;--mu:#8f8aa3;--bd:#2d2a42;--a:#5b8cff;--b:#ff6b5e;--ac:#e0b25a;--gold2:#f6d98b;--ok:#4cc790;--bn:#ff6b75;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1000px 500px at 50% -120px,#2a2145 0,transparent 70%) no-repeat,var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--mu);margin:0 0 14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);min-width:0}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{font-weight:600;padding:12px 14px;border-radius:10px;background:var(--sf);border:1px solid var(--bd);margin-bottom:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.board{display:grid;grid-template-columns:230px 1fr 230px;gap:14px;align-items:start}
+@media (max-width:860px){.board{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;order:3}}
+.team h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;gap:6px}
+.team.A{border-top:4px solid var(--a)}.team.B{border-top:4px solid var(--b)}
+.team.turn{outline:2px solid var(--ac)}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:8px 0 4px}
+.slot{height:38px;border:1px dashed var(--bd);border-radius:8px;margin-bottom:5px;display:flex;align-items:center;padding:0 10px;font-weight:600;color:var(--mu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slot.f{border-style:solid;color:var(--tx)}
+.slot.ban.f{color:var(--bn);text-decoration:line-through}
+.slot.pb{opacity:.6;text-decoration:line-through;color:var(--bn)}
+.slot .t{font-size:10px;margin-left:auto;text-decoration:none;color:var(--bn);padding-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:7px;margin-top:10px}
+.h{border:1px solid var(--bd);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;font-weight:600;background:var(--bg);color:var(--tx);line-height:1.2;min-height:76px}
+.h i{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 5px;font-style:normal;line-height:34px;font-size:14px;color:#fff}
+.h.sel{outline:3px solid var(--ac)}
+.h.off{opacity:.25;cursor:not-allowed}
+.hint{color:var(--mu);font-size:13px;margin:6px 0 0}
+.badge{font-size:12px;font-weight:600;color:var(--mu)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bn);margin-right:5px}
+.dot.on{background:var(--ok)}
+.hidden{display:none}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.steps span{flex:1;min-width:90px;text-align:center;padding:7px 4px;border-radius:8px;border:1px solid var(--bd);font-size:13px;font-weight:600;color:var(--mu);background:var(--sf)}
+.steps span.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.steps span.ok{color:var(--ok);border-color:var(--ok)}
+select{font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fld label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+pre.res{white-space:pre-wrap;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,monospace}
+.big{font-size:20px}
+
+h1,h2,.big{font-family:Cinzel,Georgia,"Times New Roman",serif}
+h1{font-size:26px;letter-spacing:.04em;background:linear-gradient(90deg,var(--gold2),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:linear-gradient(180deg,var(--sf2),var(--sf));box-shadow:0 6px 24px rgba(0,0,0,.35)}
+button.pri{background:linear-gradient(180deg,var(--gold2),var(--ac));border-color:var(--ac);color:#1b1405}
+button:hover:not(:disabled){border-color:var(--ac)}
+.steps span{background:var(--sf);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%);border:0;padding:9px 10px;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+.steps span.on{background:linear-gradient(180deg,var(--gold2),var(--ac));color:#1b1405}
+.steps span.ok{background:#173226;color:var(--ok)}
+.status{background:linear-gradient(90deg,var(--sf2),var(--sf));border-color:var(--ac)}
+.team.A{border-top-color:var(--a)}.team.B{border-top-color:var(--b)}
+.team.turn{outline:2px solid var(--ac);box-shadow:0 0 22px rgba(224,178,90,.35)}
+.slot{background:rgba(255,255,255,.03);height:42px}
+.slot.f{background:linear-gradient(90deg,rgba(224,178,90,.16),transparent);border-color:var(--ac)}
+.slot.ban.f{background:linear-gradient(90deg,rgba(255,107,117,.18),transparent);border-color:var(--bn)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.h{background:linear-gradient(180deg,var(--sf2),var(--bg));min-height:92px;padding-top:10px;transition:transform .12s,box-shadow .12s}
+.h i{width:44px;height:44px;line-height:44px;font-size:18px;border:2px solid var(--ac);box-shadow:0 0 10px rgba(224,178,90,.3);font-family:Cinzel,serif}
+.h:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ac)}
+.h.sel{outline:0;border-color:var(--gold2);box-shadow:0 0 0 2px var(--ac),0 0 18px rgba(224,178,90,.6)}
+.h.off{opacity:.22;filter:grayscale(.8)}
+input:focus,select:focus{outline:2px solid var(--ac)}
+.h small{display:block;font-weight:400;font-size:10px;color:var(--mu);margin-top:3px}
+.h{border-bottom:3px solid var(--el,var(--bd))}
+.h i{color:#14121c;font-weight:700}
+.h.off{opacity:.22}
+</style>
+</head>
+<body>
+<main>
+<h1>⚔️ Epic Seven – Simulador de Draft PvP</h1>
+<p class="sub">Draft ao vivo para 2 jogadores. Sem cadastro: só escolha um nick e compartilhe o código da sala.</p>
+
+<section class="card" id="setup">
+  <div class="row">
+    <input id="nick" maxlength="16" placeholder="Seu nick" aria-label="Seu nick">
+    <input id="code" maxlength="20" placeholder="Código da sala" aria-label="Código da sala">
+    <button class="pri" id="bEnter">Entrar na sala</button>
+    <button id="bCreate">Criar sala nova</button>
+    <button id="bLocal">Modo local (2 no mesmo aparelho)</button>
+  </div>
+  <p class="hint" id="msg">Os dois primeiros a entrar na sala são os jogadores; quem chegar depois assiste como espectador.</p>
+</section>
+
+<section id="game" class="hidden">
+  <div class="steps" id="steps"></div>
+  <div class="status"><span id="stTxt" class="big"></span><span class="badge"><span id="cdot" class="dot"></span><span id="roomInfo"></span> <button id="bCopy">Copiar link</button> <button id="bReset">Reiniciar</button> <button id="bLeave">Sair</button></span></div>
+  <div class="board">
+    <div class="card team A" id="tA"></div>
+    <div class="card center">
+      <div id="prep" class="hidden">
+        <h2 style="margin:0 0 4px;font-size:17px">Preparação do draft</h2>
+        <p class="hint" id="prepInfo" style="margin:0 0 12px"></p>
+        <div class="fld"><label for="selFirst">Quem escolhe primeiro (first pick)</label><select id="selFirst"><option value="A"></option><option value="B"></option></select></div>
+        <button class="pri" id="bStart" disabled>Iniciar draft</button>
+      </div>
+      <div id="draftArea">
+      <div class="row"><input id="q" placeholder="Buscar herói…" style="flex:1" aria-label="Buscar herói"><button class="pri" id="bOk" disabled>Confirmar</button></div>
+      <p class="hint" id="hint"></p>
+      <div class="row" style="margin-top:8px"><select id="fE" aria-label="Elemento"></select><select id="fC" aria-label="Classe"></select><select id="fS" aria-label="Estrelas"></select><span class="badge" id="cnt"></span></div>
+      <div class="grid" id="grid"></div>
+      </div>
+      <div id="result" class="hidden"><h2 style="margin:0 0 8px;font-size:17px">🏁 Resultado do draft</h2><pre class="res" id="resTxt"></pre><div class="row"><button class="pri" id="bCopyRes">Copiar resumo</button></div></div>
+    </div>
+    <div class="card team B" id="tB"></div>
+  </div>
+</section>
+</main>
+<script>
+const RAW=`Abigail~FW5;Abyssal Yufine~DK5;Achates~FS4;Adin~ET3;Adlay~EM3;Adventurer Ras~FK3;ae-GISELLE~EM5;ae-KARINA~IK5;ae-NINGNING~FS5;ae-WINTER~FT5;Afternoon Soak Flan~FR5;Ainos~DS3;Ainos 2.0~DS3;Ains~EW3;Ainz Ooal Gown~DM5;Aither~IS3;Aki~FW5;Albedo~EK5;Alencia~EW5;Alexa~IT3;All-Rounder Wanda~DR3;Ambitious Tywin~LK5;Amid~IS5;Amiki~IW3;Angel of Light Angelica~LM4;Angelic Montmorancy~IS3;Angelica~IS4;Apocalypse Ravi~DW5;Aram~FS5;Aramintha~FM5;Arbiter Vildred~DT5;Archdemon's Shadow~DM5;Architect Laika~LM5;Argent Waves Hwayoung~IT5;Aria~IM5;Armin~EK4;Arowell~LK3;Arunka~EW5;Assassin Cartuja~DW4;Assassin Cidd~DT4;Assassin Coli~DT4;Astromancer Elena~LR5;Aubade Ludwig~IR5;Aube~IR5;Auxiliary Lots~DM4;Azalea~FW3;Baal & Sezan~FM5;Bad Cat Armin~DW4;Baiken~ET5;Basar~EM5;Bask~IK3;Batisse~DW3;Beehoo~FR5;Belian~LK5;Bellona~ER5;Benevolent Romann~LM4;Benimaru~FW5;Bernard~ES3;Birgitta~IS5;Blaze Dingo~LS4;Blood Blade Karin~DT4;Blood Moon Haste~DS5;Blooming Lidica~ET5;Bomb Model Kanna~FR5;Boss Arunka~LK5;Briar Witch Iseria~DR5;Brieg~IK5;Butcher Corps Inquisitor~FK3;Byblis~IR5;Bystander Hwayoung~DW5;Camilla~LW3;Captain Rikoris~LW3;Carmainerose~FM3;Carrot~FM3;Cartuja~EW4;Cecilia~FK5;Celeste~LR3;Celestial Mercedes~DM4;Celine~ET5;Cerise~IR5;Cermia~FW5;Challenger Dominiel~DM4;Champion Zerato~DM4;Chaos Inquisitor~FK3;Chaos Sect Axe~DW3;Charles~EK5;Charlotte~FK5;Chloe~IW5;Choux~IW5;Christy~EK3;Church of Ilryos Axe~DW3;Cidd~ET4;Clarissa~IW4;Claudia~FK3;Closer Charles~DT5;Coli~IT4;Command Model Laika~ER5;Commander Lorina~DW3;Commander Pavel~LR5;Conqueror Lilias~LW5;Corvus~FW4;Crescent Moon Rin~DT4;Crimson Armin~LK4;Crozet~IK4;Dark Corvus~DW5;Death Dealer Ray~DS5;Desert Jewel Basar~LS5;Designer Lilibet~DW5;Destina~ES5;Diene~IS5;Dingo~FW4;Disciplinary Prefect Aria~DW5;Dizzy~IM5;Doll Maker Pearlhorizon~EM3;Dominiel~IM4;Doris~LS3;Dragon Bride Senya~LK5;Dragon King Sharun~LS5;Eaton~LK3;Eda~IM5;Edward Elric~FW5;Elena~IS5;Eligos~FR5;Elphelt~FR5;Elson~LS3;Elvira~IT5;Emilia~IS5;Empyrean Ilynav~LK5;Enott~IW3;Ervalen~ET5;Estelle~EK5;Eternal Wanderer Ludwig~DM5;Eye of the Abyss Fumyr~EM5;Ezra~ET3;Fairytale Tenebria~IM5;Faithless Lidica~LR5;Falconer Kluri~EK3;Fallen Cecilia~DK5;Fenne~IS5;Fenris~ER5;Fern~IM5;Festive Eda~FM5;Fighter Maya~LK4;Flan~IR5;Free Spirit Tieria~LW4;Frida~IS5;Frieren~EM5;Fumyr~IM5;Furious~IR4;General Purrgis~LW4;Genesis Ras~LK5;Glenn~ER3;Gloomyrain~LM3;Godmother~FR3;Great Chief Khawana~DW4;Guard Captain Krau~FW5;Guider Aither~LM4;Gunther~LW3;Harsetti~DM5;Haru~IW5;Hasol~DK3;Haste~FT5;Hataan~FT3;Hazel~FS3;Hecate~EW5;Helen~IK3;Helga~EW3;Hellion Lua~DR5;Holiday Yufine~FW5;Holy Flame Adin~FT3;Hurado~DM3;Hwayoung~FW5;Ian~IR3;Ilynav~FK5;Immortal Wukong~EW5;Inferno Khawazu~DW4;Infinite Horizon Achates~LS4;Inheritor Amiki~IW3;Iseria~ER5;Ivana~FS5;Jack-O'~FW5;Januta~FW3;Jecht~ES3;Jena~IM3;Jenua~FT5;Judge Kise~LW5;Judith~FT3;Juni~FW3;Kane~FW5;Karin~IT4;Kawerik~FM5;Kayron~FT5;Ken~FW5;Khawana~FT4;Khawazu~FW4;Kikirat v2~LK3;Kiris~ER3;Kise~IT5;Kitty Clarissa~DW4;Kizuna AI~FS4;Kluri~EK3;Krau~IK5;Lady of the Scales~LS5;Laia~EW5;Landy~ER5;Last Piece Karin~LT4;Last Rider Krau~LK5;Leah~ER3;Lena~IW3;Leo~ER4;Lethe~IW5;Lidica~FR5;Lilias~FK5;Lilibet~EW5;Lilka~ER3;Lionheart Cermia~LW5;Little Queen Charlotte~LW5;Lone Crescent Bellona~DW5;Lone Wolf Peira~DW5;Lorina~DW3;Lots~ES4;Lua~IR5;Lucy~ES3;Ludwig~EM5;Luluca~IM5;Luna~IW5;Magic Scholar Doris~LS3;Maid Chloe~LS5;Martial Artist Ken~DW5;Mascot Hazel~FS3;Maya~FK4;Mediator Kawerik~DW5;Mei Lin~FT5;Melany~FW3;Melissa~FM5;Mercedes~FM4;Mercenary Helga~EW3;Midnight Gala Lilias~ET5;Milim~FM5;Mirsa~LT3;Mistychain~IM3;Monarch of the Sword Iseria~LK5;Montmorancy~IS3;Moon Bunny Dominiel~LS4;Mort~EK5;Mucacha~EW3;Mui~EW5;Muse Rima~IR3;Muwi~IT3;Nahkwol~FR5;Navy Captain Landy~LK5;Nemunas~FR3;New Kid Adin~DT4;New Moon Luna~LM5;Notos~LK5;Ocean Breeze Luluca~ES5;Operator Sigret~DR5;Orte~ET3;Otillie~DM3;Pavel~ER5;Peacemaker Furious~DR4;Pearlhorizon~EM3;Peira~IT5;Penelope~DT3;Perfumer Byblis~FS5;Pernilla~DW3;Pirate Captain Flan~DR5;Politis~FM5;Purrgis~EW4;Pyllis~DK3;Ragnvald~IT3;Ram~EM5;Ran~IT5;Ras~FK3;Ravi~FW5;Ray~ES5;Rem~IW5;Remnant Violet~DT5;Requiem Roana~DM5;Requiemroar~DS3;Researcher Carrot~FM3;Revna~DT3;Rhianna and Luciella~DT5;Righteous Thief Roozid~ET3;Rikoris~LW3;Rima~IR3;Rimuru~EW5;Rin~ES4;Rinak~ET5;Riza Hawkeye~IR5;Roaming Warrior Leo~DR4;Roana~ES5;Robin~FR5;Romann~IM4;Roozid~ET3;Rose~IK4;Roy Mustang~FM5;Ruele of Light~LS5;Ruiza~FR5;Sage Baal & Sezan~LM5;Salome~DW5;Saria~ER5;Savior Adin~LT3;Schniel~ES5;School Nurse Yulha~DT5;Schuri~FR4;Sea Phantom Politis~DR5;Sealed Eye Surin~DM4;Seaside Bellona~IR5;Senya~EK5;Serene Purity Adin~IT3;Serila~FM4;Setsuka~FT5;Sez~IT5;Shadow Knight Pyllis~DK3;Shadow Rose~DK4;Shalltear~FW5;Sharun~ES5;Shepherd Jena~IM3;Shepherd of the Dark Diene~DM5;Shooting Star Achates~DS4;Shuna~FS5;Sigret~IW5;Silk~ER4;Silver Blade Aramintha~LM5;Silvertide Christy~EK3;Sinful Angelica~DS4;Sol~FW5;Solitaria of the Snow~LM5;Sonia~LS3;Specimen Sez~LT5;Specter Tenebria~DM5;Spirit Eye Celine~LT5;Stark~FW5;Straze~DW5;Successor Taeyou~LW5;Summer Break Charlotte~IK5;Summer's Disciple Alexa~IT3;Summertime Iseria~FR5;Surin~FT4;Suthan~DM3;Sven~DT3;Swift Flagbearer Sigret~FT5;Sylvan Sage Vivian~LM5;Tactical Archetype Coli~IT5;Taeyou~IW5;Talaz~IW3;Talia~LT3;Tamarinne~FS5;Taranor Guard~IW3;Taranor Royal Guard~IK3;Tempest Surin~LT4;Tenebria~FM5;Tidal Rift Elvira~DM5;Tieria~FW3;Top Model Luluca~DM5;Tori~FT5;Troublemaker Crozet~DK4;Twisted Eidolon Kayron~LT5;Tywin~IK5;Unbound Knight Arowell~LK3;Uncharted Pioneer Politis~IR5;Urban Shadow Choux~DW5;Verdant Adin~ET3;Veronica~FR4;Victorika~FK4;Vigilante Leader Glenn~ER3;Vildred~ET5;Violet~ET5;Vivian~EM5;Wanda~DR3;Wanderer Silk~LR4;Wandering Prince Cidd~LM4;Watcher Schuri~LR4;Westwind Executioner Schuri~DR4;Witch of the Mere Tenebria~LM5;Wretched Rose~LS4;Yoonryoung~LK3;Young Senya~ES5;Yufine~EW5;Yulha~EK5;Yuna~IR5;Zahhak~EW5;Zealot Carmainerose~FM3;Zeno~IM5;Zerato~IM4;Zio~DM5`;
+const EL={F:["Fogo","#ff6a4d"],I:["Gelo","#4db6ff"],E:["Terra","#4fc46a"],L:["Luz","#ffd45a"],D:["Trevas","#a070e0"]};
+const CL={W:"Guerreiro",K:"Cavaleiro",M:"Mago",R:"Arqueiro",S:"Manauser",T:"Assassino"};
+const META={};
+const HEROES=RAW.split(";").map(x=>{const[n,c]=x.split("~");META[n]={e:c[0],c:c[1],s:+c[2]};return n}).sort((a,b)=>a.localeCompare(b));
+const BASE=[["A","ban"],["B","ban"],["A","ban"],["B","ban"],["A","pick"],["B","pick"],["B","pick"],["A","pick"],["A","pick"],["B","pick"],["B","pick"],["A","pick"],["A","pick"],["B","pick"],["A","pban"],["B","pban"]];
+let SEQ=BASE;
+const swap=f=>BASE.map(([p,t])=>[f==="B"?(p==="A"?"B":"A"):p,t]);
+const STEPS=["Preparação","Pré-ban","Draft","Pós-ban","Resultado"];
+const DCFG={first:"A",go:false};
+const TIME=45;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
+const opt=(sel,all,items)=>{$(sel).innerHTML=`<option value="">${all}</option>`+items.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");$(sel).onchange=render};
+opt("fE","Todos os elementos",Object.entries(EL).map(([k,v])=>[k,v[0]]));
+opt("fC","Todas as classes",Object.entries(CL));
+opt("fS","Todas as estrelas",[["5","5★"],["4","4★"],["3","3★"]]);
+let mode="idle",room=null,code="",sel=null,lastStep=-1,stepStart=Date.now();
+let me={nick:"",ts:0,ep:0,log:[],cfg:{...DCFG}};
+let local={A:[],B:[],nA:"Jogador 1",nB:"Jogador 2",ep:0,cfg:{...DCFG}};
+
+function players(){
+  if(!room)return [];
+  return room.peers().filter(p=>p.presence&&p.presence.nick).sort((a,b)=>(a.presence.ts-b.presence.ts)||(a.peer<b.peer?-1:1));
+}
+function getCtx(){
+  if(mode==="local")return{nA:local.nA,nB:local.nB,lA:local.A,lB:local.B,role:null,ready:true,cfg:local.cfg};
+  const ps=players();
+  const A=ps[0],B=ps[1];
+  const ep=Math.max(A?A.presence.ep||0:0,B?B.presence.ep||0:0);
+  const lg=p=>p&&(p.presence.ep||0)===ep&&Array.isArray(p.presence.log)?p.presence.log:[];
+  let role="S";
+  if(A&&A.isMe)role="A";else if(B&&B.isMe)role="B";
+  return{nA:A?String(A.presence.nick):"Aguardando…",nB:B?String(B.presence.nick):"Aguardando…",lA:lg(A),lB:lg(B),role,ready:!!(A&&B),ps,cfg:{...DCFG,...((A&&A.presence.cfg)||{})}};
+}
+function compute(lA,lB){
+  const L={A:lA,B:lB},c={A:0,B:0};
+  const s={ban:{A:[],B:[]},pick:{A:[],B:[]},pb:{A:[],B:[]},step:SEQ.length};
+  for(let i=0;i<SEQ.length;i++){
+    const[p,t]=SEQ[i],h=L[p][c[p]];
+    if(h===undefined){s.step=i;break}
+    c[p]++;
+    (t==="ban"?s.ban[p]:t==="pick"?s.pick[p]:s.pb[p]).push(h);
+  }
+  return s;
+}
+function allowed(h,s){
+  if(s.step>=SEQ.length)return false;
+  const[p,t]=SEQ[s.step];
+  if(t==="pban"){const o=p==="A"?"B":"A";return s.pick[o].includes(h)&&!s.pb[p].includes(h)}
+  return ![...s.ban.A,...s.ban.B,...s.pick.A,...s.pick.B].includes(h);
+}
+function myTurn(ctx,s){
+  if(s.step>=SEQ.length||!ctx.ready||!ctx.cfg.go)return false;
+  return mode==="local"||ctx.role===SEQ[s.step][0];
+}
+function teamHTML(k,name,s,ctx){
+  const o=k==="A"?"B":"A",cur=s.step<SEQ.length?SEQ[s.step]:null;
+  let h=`<h2><span>${esc(name)}</span><span class="badge">Time ${k}${ctx.role===k?" (você)":""}</span></h2><div class="lbl">Bans</div>`;
+  for(let i=0;i<2;i++){const v=s.ban[k][i];h+=`<div class="slot ban ${v?"f":""}">${v?esc(v):"—"}</div>`}
+  h+=`<div class="lbl">Picks</div>`;
+  for(let i=0;i<5;i++){const v=s.pick[k][i],pb=v&&s.pb[o].includes(v);
+    h+=`<div class="slot ${v?"f":""} ${pb?"pb":""}">${v?esc(v):"—"}${pb?'<span class="t">BANIDO</span>':""}</div>`}
+  return h;
+}
+function render(){
+  if(mode==="idle")return;
+  const ctx=getCtx();SEQ=swap(ctx.cfg.first);const s=compute(ctx.lA,ctx.lB);
+  const go=ctx.ready&&ctx.cfg.go;
+  if(s.step!==lastStep){lastStep=s.step;stepStart=Date.now();sel=null}
+  $("tA").innerHTML=teamHTML("A",ctx.nA,s,ctx);
+  $("tB").innerHTML=teamHTML("B",ctx.nB,s,ctx);
+  const cur=s.step<SEQ.length?SEQ[s.step]:null;
+  $("tA").classList.toggle("turn",!!cur&&cur[0]==="A"&&ctx.ready);
+  $("tB").classList.toggle("turn",!!cur&&cur[0]==="B"&&ctx.ready);
+  const mine=myTurn(ctx,s);
+  const done=go&&s.step>=SEQ.length;
+  const ph=!go?0:done?4:s.step<4?1:s.step<14?2:3;
+  $("steps").innerHTML=STEPS.map((n,i)=>`<span class="${i===ph?"on":i<ph?"ok":""}">${i<ph?"✓ ":""}${n}</span>`).join("");
+  $("prep").classList.toggle("hidden",go);
+  $("draftArea").classList.toggle("hidden",!go||done);
+  $("result").classList.toggle("hidden",!done);
+  const ctl=mode==="local"||ctx.role==="A";
+  if(!go){
+    $("prepInfo").textContent=!ctx.ready?"Aguardando o oponente entrar na sala…":ctl?"Defina quem escolhe primeiro e inicie o draft.":`Aguardando ${ctx.nA} iniciar o draft…`;
+    $("selFirst").disabled=!ctl;
+    $("selFirst").value=ctx.cfg.first;
+    $("selFirst").options[0].textContent="Time A – "+ctx.nA;$("selFirst").options[1].textContent="Time B – "+ctx.nB;
+    $("bStart").disabled=!(ctl&&ctx.ready);
+  }
+  if(done){
+    const fin=k=>s.pick[k].filter(h=>!s.pb[k==="A"?"B":"A"].includes(h));
+    $("resTxt").textContent=`First pick: Time ${ctx.cfg.first}\n\nTime A – ${ctx.nA}\n  Pré-bans: ${s.ban.A.join(", ")}\n  Picks: ${s.pick.A.join(", ")}\n  Banido pelo adversário: ${s.pb.B.join(", ")}\n  Time final: ${fin("A").join(", ")}\n\nTime B – ${ctx.nB}\n  Pré-bans: ${s.ban.B.join(", ")}\n  Picks: ${s.pick.B.join(", ")}\n  Banido pelo adversário: ${s.pb.A.join(", ")}\n  Time final: ${fin("B").join(", ")}`;
+  }
+  const act={ban:"banir um herói",pick:"escolher um herói",pban:"banir um herói do time adversário"};
+  let st;
+  if(!ctx.ready)st="⏳ Aguardando o oponente entrar… compartilhe o link!";
+  else if(!ctx.cfg.go)st="⚙️ Preparação do draft";
+  else if(!cur)st="🏁 Draft finalizado!";
+  else{const nm=cur[0]==="A"?ctx.nA:ctx.nB;st=(mine&&mode==="live"?"👉 Sua vez: ":`Vez de ${nm}: `)+act[cur[1]]+` (${s.step+1}/${SEQ.length})`}
+  $("stTxt").textContent=st;
+  $("hint").textContent=ctx.role==="S"&&mode==="live"?"Você está assistindo como espectador.":(cur&&mine?`Selecione um herói e confirme. Tempo: ${Math.max(0,TIME-Math.floor((Date.now()-stepStart)/1000))}s (escolha aleatória ao zerar).`:"");
+  const q=$("q").value.trim().toLowerCase();
+  const fe=$("fE").value,fc=$("fC").value,fs=$("fS").value;
+  const list=HEROES.filter(n=>{const m=META[n];return n.toLowerCase().includes(q)&&(!fe||m.e===fe)&&(!fc||m.c===fc)&&(!fs||String(m.s)===fs)});
+  $("cnt").textContent=list.length+" de "+HEROES.length+" heróis";
+  $("grid").innerHTML=list.map(n=>{
+    const ok=allowed(n,s),on=mine&&ok,m=META[n];
+    return `<button class="h ${on?"":"off"} ${sel===n?"sel":""}" style="--el:${EL[m.e][1]}" data-h="${esc(n)}" ${on?"":"disabled"}><i style="background:${EL[m.e][1]}">${esc(n[0])}</i>${esc(n)}<small>${m.s}★ · ${EL[m.e][0]} · ${CL[m.c]}</small></button>`}).join("");
+  $("bOk").disabled=!(mine&&sel&&allowed(sel,s));
+  $("roomInfo").textContent=mode==="local"?"modo local":"sala "+code;
+  $("bCopy").classList.toggle("hidden",mode==="local");
+}
+function commit(h){
+  const ctx=getCtx();SEQ=swap(ctx.cfg.first);const s=compute(ctx.lA,ctx.lB);
+  if(!myTurn(ctx,s)||!allowed(h,s))return;
+  if(mode==="local"){local[SEQ[s.step][0]].push(h);render()}
+  else{me.log=me.log.slice();me.log.push(h);room.presence({log:me.log}).catch(()=>{});render()}
+}
+function reset(){
+  if(mode==="local"){local.A=[];local.B=[];local.cfg={...local.cfg,go:false};render();return}
+  me.ep=Math.max(me.ep,...players().map(p=>p.presence.ep||0))+1;me.log=[];
+  me.cfg={...me.cfg,go:false};room.presence({ep:me.ep,log:[],cfg:me.cfg}).catch(()=>{});
+}
+function onPeers(){
+  if(mode!=="live")return;
+  const top=Math.max(0,...players().map(p=>p.presence.ep||0));
+  if(top>me.ep){me.ep=top;me.log=[];room.presence({ep:top,log:[]}).catch(()=>{})}
+  render();
+}
+function start(){$("setup").classList.add("hidden");$("game").classList.remove("hidden");render()}
+
+// ---- cliente WebSocket (mesma interface usada pelo draft) ----
+function wsRoom(c){return new Promise((resolve,reject)=>{
+  let ws,peers=[],pl=[],cl=[],myId=null,pres={},open=false,first=true,closed=false;
+  const api={
+    peers:()=>peers,
+    presence:async patch=>{for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}send()},
+    onPeers:f=>{pl.push(f);return()=>{pl=pl.filter(x=>x!==f)}},
+    onConnection:f=>{cl.push(f);f(open);return()=>{cl=cl.filter(x=>x!==f)}},
+    leave:async()=>{closed=true;try{ws.close()}catch(e){}}
+  };
+  function send(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:"p",p:pres}))}
+  function connect(){
+    ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+    ws.onopen=()=>ws.send(JSON.stringify({t:"j",room:c}));
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.t==="hi"){myId=m.id;open=true;cl.forEach(f=>f(true));send();if(first){first=false;resolve(api)}}
+      else if(m.t==="peers"){peers=m.peers.map(p=>({peer:p.id,isMe:p.id===myId,presence:p.presence||{}}));pl.forEach(f=>f({peers}))}};
+    ws.onclose=()=>{open=false;cl.forEach(f=>f(false));if(closed)return;if(first)reject({code:"ws"});else setTimeout(connect,1500)};
+  }
+  connect();
+})}
+async function enter(c){
+  const nick=$("nick").value.trim().slice(0,16);
+  c=(c||"").toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,20);
+  if(!nick){$("msg").textContent="Digite seu nick primeiro.";return}
+  if(!c){$("msg").textContent="Informe o código da sala ou clique em “Criar sala nova”.";return}
+  $("msg").textContent="Conectando…";
+  try{
+    room=await wsRoom(c);code=c;mode="live";
+    me={nick,ts:Date.now(),ep:0,log:[],cfg:{...DCFG}};
+    room.onPeers(onPeers);
+    room.onConnection(v=>{$("cdot").classList.toggle("on",v)});
+    try{history.replaceState(null,"","#"+c)}catch(e){}
+    await room.presence({nick:me.nick,ts:me.ts,ep:0,log:[],cfg:me.cfg});
+    start();
+  }catch(e){$("msg").textContent="Não foi possível entrar na sala ("+(e&&e.code||"erro")+"). Tente novamente."}
+}
+$("bEnter").onclick=()=>enter($("code").value);
+$("bCreate").onclick=()=>{const c=Math.random().toString(36).slice(2,8);$("code").value=c;enter(c)};
+$("bLocal").onclick=()=>{local.nA=$("nick").value.trim()||"Jogador 1";local.nB="Jogador 2";mode="local";$("cdot").classList.add("on");start()};
+$("bCopy").onclick=async()=>{
+  const url=location.href.split("#")[0]+"#"+code;
+  try{await navigator.clipboard.writeText(url);$("bCopy").textContent="Copiado!"}catch(e){$("bCopy").textContent="Código: "+code}
+  setTimeout(()=>$("bCopy").textContent="Copiar link",2000)};
+$("bReset").onclick=()=>{if(confirm("Reiniciar o draft para os dois jogadores?"))reset()};
+$("q").oninput=render;
+for(const id of ["selFirst"])$(id).onchange=()=>{
+  const c={...(mode==="local"?local.cfg:me.cfg),first:$("selFirst").value};
+  if(mode==="local")local.cfg=c;else{me.cfg=c;room.presence({cfg:c}).catch(()=>{})}
+  render()};
+$("bStart").onclick=()=>{
+  const c={...(mode==="local"?local.cfg:me.cfg),first:$("selFirst").value,go:true};
+  if(mode==="local")local.cfg=c;else{me.cfg=c;room.presence({cfg:c}).catch(()=>{})}
+  render()};
+$("bCopyRes").onclick=async()=>{try{await navigator.clipboard.writeText($("resTxt").textContent);$("bCopyRes").textContent="Copiado!"}catch(e){}setTimeout(()=>$("bCopyRes").textContent="Copiar resumo",2000)};
+$("bLeave").onclick=async()=>{
+  if(!confirm("Sair do draft?"))return;
+  try{if(room)await room.leave()}catch(e){}
+  room=null;mode="idle";lastStep=-1;sel=null;local={A:[],B:[],nA:"Jogador 1",nB:"Jogador 2",ep:0,cfg:{...DCFG}};
+  try{history.replaceState(null,"","#")}catch(e){}
+  $("game").classList.add("hidden");$("setup").classList.remove("hidden");$("msg").textContent="Você saiu da sala."};
+$("grid").onclick=e=>{const b=e.target.closest("button[data-h]");if(!b||b.disabled)return;sel=b.dataset.h;render()};
+$("bOk").onclick=()=>{if(sel){const h=sel;sel=null;commit(h)}};
+setInterval(()=>{
+  if(mode==="idle")return;
+  const ctx=getCtx();SEQ=swap(ctx.cfg.first);const s=compute(ctx.lA,ctx.lB);
+  if(myTurn(ctx,s)&&(Date.now()-stepStart)/1000>=TIME){
+    const opts=HEROES.filter(h=>allowed(h,s));
+    if(opts.length)commit(opts[Math.floor(Math.random()*opts.length)]);
+  } else render();
+},1000);
+if(location.hash.length>1)$("code").value=decodeURIComponent(location.hash.slice(1));
+</script>
+</body>
+</html>
